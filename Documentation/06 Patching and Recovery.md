@@ -108,7 +108,7 @@ A backup policy was configured for `AZ-LAB01`. The VM uses Trusted Launch, so th
 |Policy Name|bp-azlab01-daily-01|
 |Protected Workload|`Azure Virtual Machine`|
 |Policy Subtype|`Enhanced`|
-|Schedule|`Daily`, `3pm UTC`|
+|Schedule|`Daily`, `2pm UTC`|
 |Daily Retention|`7 days`|
 |Instant Restore/Snapshot Retention|`1 day`|
 |Long-term Retention|`Disabled`|
