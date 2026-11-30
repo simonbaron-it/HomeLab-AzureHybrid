@@ -38,16 +38,14 @@ A dedicated directory on the `AZ-LAB01` data disk `E:` is used for controlled re
 |VM Size|`Standard_B2s_v2`|
 |Boot Security|`Trusted Launch`, `Secure Boot`, `vTPM`|
 |OS Disk|`Standard SSD LRS` — `127 GiB`|
-|Data Disk|`disk-az-lab01-data-01` — `4 GiB`, `E:`|
 |VM Administration|`Azure Bastion Developer`|
 |Update Service|`Azure Update Manager`|
 |Backup Service|`Azure Backup`|
-|Recovery Services Vault||
-|Backup Policy||
+|Recovery Services Vault|`rsv-hybridlab-swc-01`|
+|Backup Policy|`bp-azlab01-daily-01`|
 |Backup Storage Redundancy|`Locally Redundant Storage (LRS)`|
-|Recovery Test Directory|`E:\Recovery-Test`|
-|File Recovery Host||
-|Existing Cost Budget|`£20` monthly; alerts at `50%`, `80%` and `100%`|
+|Recovery Test Directory|`C:\Recovery-Test`|
+|Existing Cost Budget|£20 monthly; alerts at 50%, 80% and 100%|
 
 ## Patching and Recovery Architecture
 The implementation uses Azure Update Manager to assess and install applicable Windows updates on `AZ-LAB01`. Azure Backup protects the VM using a Recovery Services vault, creating recovery points from which selected files can be retrieved without restoring the full VM.
@@ -61,51 +59,40 @@ Test files are created on the VM's data disk before the first backup. After main
 ## Pre-Maintenance Preparation
 
 ### Server Health and Update Baseline
-Before configuring the backup and patching services, `AZ-LAB01` was checked to establish a baseline of operating system health, disk availability and previously installed updates.
+Before configuring the backup and patching services, `AZ-LAB01` was checked to establish a baseline of operating system health and disk availability.
 
 ```powershell
-# Operating system and uptime.
+# Operating system.
 Get-ComputerInfo |
     Select-Object CsName, WindowsProductName, WindowsVersion, OsBuildNumber
-
-Get-CimInstance Win32_OperatingSystem |
-    Select-Object CSName, LastBootUpTime
 
 # Available volumes and free capacity.
 Get-Volume |
     Select-Object DriveLetter, FileSystem, HealthStatus, SizeRemaining
-
-# Recently installed updates.
-Get-HotFix |
-    Sort-Object InstalledOn -Descending |
-    Select-Object -First 15
 ```
 
 |Validation|Result|
 |---|---|
-|VM Power State|[Running / other; date]|
-|Windows Server Version/OS Build|[Record observed version/build]|
-|OS and Data Volumes|[Health and free-space result]|
-|Azure VM Agent|[Service status]|
-|Last Installed Windows Update|[KB and installation date, if available]|
-|Pending Reboot|[Observed state and how checked]|
+|VM Power State|`Running`|
+|Windows Server Version/OS Build|`Version 2009`, `Build 26100`|
+|OS and Data Volumes|`Healthy`, `Free space: 115505999872`|
 
 ### Recovery Test Data Preparation
 A dedicated recovery directory was prepared on `AZ-LAB01`'s separate managed data disk. The test files were created before the initial backup so that their original versions could be recovered later.
 
 ```powershell
-New-Item -Path 'E:\Recovery-Test' -ItemType Directory -Force
+New-Item -Path 'C:\Recovery-Test' -ItemType Directory -Force
 
 'Phase 6 - Azure Backup Recovery Test' |
-    Set-Content 'E:\Recovery-Test\Recovery-Test.txt'
+    Set-Content 'C:\Recovery-Test\Recovery-Test.txt'
 
 'Original configuration: Version 1' |
-    Set-Content 'E:\Recovery-Test\Config-Test.txt'
+    Set-Content 'C:\Recovery-Test\Config-Test.txt'
 
 'This file will be deleted after backup.' |
-    Set-Content 'E:\Recovery-Test\Delete-Me.txt'
+    Set-Content 'C:\Recovery-Test\Delete-Me.txt'
 
-Get-FileHash 'E:\Recovery-Test\*.txt' -Algorithm SHA256 |
+Get-FileHash 'C:\Recovery-Test\*.txt' -Algorithm SHA256 |
     Export-Csv 'C:\Users\Public\Recovery-Baseline.csv' -NoTypeInformation
 ```
 > The baseline hash file was also saved outside the recovery-test directory to support later comparison with restored files.
@@ -119,13 +106,13 @@ A Recovery Services vault was configured to hold the protected VM's backup data.
 
 |Setting|Configuration|
 |---|---|
-|Vault Name||
+|Vault Name|`rsv-hybridlab-swc-01 `|
 |Resource Group|`rg-hybridlab-swc-01`|
 |Region|`Sweden Central`|
 |Backup Storage Redundancy|`LRS`|
-|Soft Delete||
-|Immutability||
-|Resource Tags||
+|Soft Delete|`14 days`|
+|Immutability|`Not Enabled`|
+|Resource Tags|Consistent with Phase 1 tagging convention|
 
 <i>Recovery Services Vault Screenshot</i>
 
@@ -134,28 +121,19 @@ A backup policy was configured for `AZ-LAB01`. The VM uses Trusted Launch, so th
 
 |Setting|Configuration|
 |---|---|
-|Policy Name||
+|Policy Name|bp-azlab01-daily-01|
 |Protected Workload|`Azure Virtual Machine`|
-|Policy Subtype||
-|Schedule|[Actual frequency, time and time zone]|
-|Daily Retention||
-|Instant Restore/Snapshot Retention||
-|Long-term Retention|[Enabled/disabled, with details]|
+|Policy Subtype|`Enhanced`|
+|Schedule|`Daily`, `3pm UTC`|
+|Daily Retention|`7 days`|
+|Instant Restore/Snapshot Retention|`1 day`|
+|Long-term Retention|`Disabled`|
 |Target VM|`AZ-LAB01`|
 
 <i>Backup Policy Screenshot</i>
 
 ### Baseline Backup and Recovery Point
 Azure VM backup was enabled for `AZ-LAB01`. An on-demand backup was initiated before the patching exercise to preserve the original recovery-test files and the pre-maintenance server state.
-
-|Validation|Result|
-|---|---|
-|Protection Status||
-|First Backup Job||
-|Baseline Recovery Point||
-|Recovery Point Consistency||
-|OS and Data Disks||
-|Backup Job Details||
 
 <i>Screenshot</i>
 
@@ -166,24 +144,13 @@ Azure VM backup was enabled for `AZ-LAB01`. An on-demand backup was initiated be
 
 A temporary public IP was configured to support outbound connectivity, before being removed at the end of phase 6 to avoid incurring further charges. No public inbound RDP rule was configured, and administration remained through Azure Bastion Developer.
 
-```powershell
-# Windows Update client services.
-Get-Service wuauserv, bits |
-    Select-Object Name, Status, StartType
-
-# Update-service DNS resolution.
-Resolve-DnsName download.windowsupdate.com
-```
-
 |Assessment Attribute|Result|
 |---|---|
-|Assessment Date||
-|Assessment Status||
-|Critical Updates Missing||
-|Security Updates Missing||
-|Other Applicable Updates||
-|Pending Reboot||
-|Periodic Assessment||
+|Assessment Status|`Succeeded`|
+|Critical Updates Missing|`0`|
+|Security Updates Missing|`1`|
+|Other Applicable Updates|`2`|
+|Pending Reboot|`False`|
 
 <i>Screenshot</i>
 
