@@ -45,6 +45,7 @@ A dedicated directory on the `AZ-LAB01` data disk `E:` is used for controlled re
 |Backup Policy|`bp-azlab01-daily-01`|
 |Backup Storage Redundancy|`Locally Redundant Storage (LRS)`|
 |Recovery Test Directory|`C:\Recovery-Test`|
+|File Recovery Host|`CLIENT01`|
 |Existing Cost Budget|£20 monthly; alerts at 50%, 80% and 100%|
 
 ## Patching and Recovery Architecture
@@ -80,24 +81,7 @@ Get-Volume |
 ### Recovery Test Data Preparation
 A dedicated recovery directory was prepared on `AZ-LAB01`'s separate managed data disk. The test files were created before the initial backup so that their original versions could be recovered later.
 
-```powershell
-New-Item -Path 'C:\Recovery-Test' -ItemType Directory -Force
-
-'Phase 6 - Azure Backup Recovery Test' |
-    Set-Content 'C:\Recovery-Test\Recovery-Test.txt'
-
-'Original configuration: Version 1' |
-    Set-Content 'C:\Recovery-Test\Config-Test.txt'
-
-'This file will be deleted after backup.' |
-    Set-Content 'C:\Recovery-Test\Delete-Me.txt'
-
-Get-FileHash 'C:\Recovery-Test\*.txt' -Algorithm SHA256 |
-    Export-Csv 'C:\Users\Public\Recovery-Baseline.csv' -NoTypeInformation
-```
-> The baseline hash file was also saved outside the recovery-test directory to support later comparison with restored files.
-
-<i>Screenshot of recovery test files</i>
+<img src="../Images/VM%20Recovery%20Test%20Files.png" width="1000"/>
 
 ## Azure Backup Configuration
 
@@ -114,7 +98,7 @@ A Recovery Services vault was configured to hold the protected VM's backup data.
 |Immutability|`Not Enabled`|
 |Resource Tags|Consistent with Phase 1 tagging convention|
 
-<i>Recovery Services Vault Screenshot</i>
+<img src="../Images/Recovery%20Services%20Vault.png" width="1000"/>
 
 ### Azure VM Backup Policy
 A backup policy was configured for `AZ-LAB01`. The VM uses Trusted Launch, so the selected backup policy and configuration method were reviewed for compatibility.
@@ -130,17 +114,17 @@ A backup policy was configured for `AZ-LAB01`. The VM uses Trusted Launch, so th
 |Long-term Retention|`Disabled`|
 |Target VM|`AZ-LAB01`|
 
-<i>Backup Policy Screenshot</i>
+<img src="../Images/Backup%20Policy.png" width="1000"/>
 
 ### Baseline Backup and Recovery Point
 Azure VM backup was enabled for `AZ-LAB01`. An on-demand backup was initiated before the patching exercise to preserve the original recovery-test files and the pre-maintenance server state.
 
-<i>Screenshot</i>
+<img src="../Images/Initial%20Backup.png" width="1000"/>
 
 ## Azure Update Manager
 
 ### Connectivity and Update Assessment
-`AZ-LAB01` was assessed using Azure Update Manager after the baseline recovery point was confirmed. The VM was running, and its connectivity to the configured Windows Update source was checked.
+`AZ-LAB01` was assessed using Azure Update Manager after the baseline recovery point was confirmed.
 
 A temporary public IP was configured to support outbound connectivity, before being removed at the end of phase 6 to avoid incurring further charges. No public inbound RDP rule was configured, and administration remained through Azure Bastion Developer.
 
@@ -150,54 +134,14 @@ A temporary public IP was configured to support outbound connectivity, before be
 |Critical Updates Missing|`0`|
 |Security Updates Missing|`1`|
 |Other Applicable Updates|`2`|
-|Pending Reboot|`False`|
+|Pending Reboot|`Can Request Reboot`|
 
-<i>Screenshot</i>
+<img src="../Images/Update%20Manager%20Recommended%20Updates.png" width="1000"/>
 
 ### Update Deployment
 A controlled, one-time update deployment was performed using Azure Update Manager. The maintenance scope was restricted to `AZ-LAB01`. the on-premises Azure Arc-enabled servers were not included.
 
-|Setting|Configuration|
-|---|---|
-|Target Machine|`AZ-LAB01`|
-|Deployment Method||
-|Update Classifications||
-|Maintenance Window||
-|Reboot Setting||
-|Installation Result||
-|Installed KBs||
-
-<i>Screenshot</i>
-
-## Post-Maintenance Validation
-Following maintenance, the VM's operating system, storage and Azure VM Agent were checked. Windows Update events and Azure Update Manager deployment history were reviewed to confirm the outcome.
-
-```powershell
-Get-HotFix |
-    Sort-Object InstalledOn -Descending |
-    Select-Object -First 15
-
-Get-CimInstance Win32_OperatingSystem |
-    Select-Object CSName, LastBootUpTime
-
-Get-Volume |
-    Select-Object DriveLetter, FileSystem, HealthStatus, SizeRemaining
-
-Get-WinEvent -FilterHashtable @{
-    LogName = 'Microsoft-Windows-WindowsUpdateClient/Operational'
-    StartTime = (Get-Date).AddDays(-2)
-} -MaxEvents 30 |
-    Select-Object TimeCreated, Id, LevelDisplayName, Message
-```
-
-|Validation|Result|
-|---|---|
-|Update Deployment||
-|VM Power/Access||
-|Windows Build and KB History||
-|OS / Data Disk Health||
-|Relevant Windows Event Errors||
-|Temporary Public IP||
+<img src="../Images/Update%20Manager%20Summary.png" width="1000"/>
 
 ## Post-Maintenance Backup
 After patching and server health validation, the recovery test data was modified and a second backup was created to record the new state.
