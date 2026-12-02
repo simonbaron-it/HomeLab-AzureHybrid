@@ -16,14 +16,13 @@ As the organisation adopts Azure-hosted workloads, the infrastructure team must 
 - Configure an Azure Recovery Services vault and an appropriate Azure VM backup policy.
 - Create and verify backup recovery points before and after the maintenance exercise.
 - Demonstrate file-level recovery of deleted and modified test files from an earlier recovery point.
-- Validate recovered data against previously recorded SHA-256 file hashes.
 - Review backup security, retention, outbound connectivity and ongoing Azure costs.
 
 ## Scope
 Phase 6 focuses on the existing Azure VM `AZ-LAB01`, deployed in Phase 1 and monitored during Phase 4. It reuses the Azure resource group, VM, workload subnet, NSG, managed disks and budget established in earlier phases. A Recovery Services vault and Azure Backup policy are introduced to protect the VM, while Azure Update Manager is used for guest OS update assessment and installation.
 
-A dedicated directory on the `AZ-LAB01` data disk `E:` is used for controlled recovery testing. The recovery exercise targets synthetic data and does not alter the existing on-premises file server or the Azure File Sync pilot directory.
-> Azure VM Backup in this phase protects `AZ-LAB01` and its included managed disks. It does not back up the `FS01` server or the Azure Files share created in Phase 5. Azure File Sync provides synchronisation rather than an independent versioned backup.
+A dedicated directory on the `AZ-LAB01` disk `C:` is used for controlled recovery testing. The recovery exercise targets synthetic data and does not alter the existing on-premises file server or the Azure File Sync pilot directory.
+> Azure VM Backup in this phase protects `AZ-LAB01` and its included managed disk. It does not back up the `FS01` server or the Azure Files share created in Phase 5. Azure File Sync provides synchronisation rather than an independent versioned backup.
 > 
 > `AZ-LAB01` does not retain a permanent public IP. Temporary outbound connectivity may be required for Windows Update and other VM-initiated service operations. No public inbound RDP access is introduced.
 
@@ -51,7 +50,7 @@ A dedicated directory on the `AZ-LAB01` data disk `E:` is used for controlled re
 ## Patching and Recovery Architecture
 The implementation uses Azure Update Manager to assess and install applicable Windows updates on `AZ-LAB01`. Azure Backup protects the VM using a Recovery Services vault, creating recovery points from which selected files can be retrieved without restoring the full VM.
 
-Test files are created on the VM's data disk before the first backup. After maintenance, a second recovery point captures the updated state. An earlier recovery point is then used to retrieve intentionally deleted or modified files and verify their integrity.
+Test files are created on the VM's disk before the first backup. After maintenance, a second recovery point captures the updated state. An earlier recovery point is then used to retrieve intentionally deleted or modified files and verify their integrity.
 
 <i>Insert Architecture Diagram</i>
 
@@ -79,7 +78,7 @@ Get-Volume |
 |OS and Data Volumes|`Healthy`, `Free space: 115505999872`|
 
 ### Recovery Test Data Preparation
-A dedicated recovery directory was prepared on `AZ-LAB01`'s separate managed data disk. The test files were created before the initial backup so that their original versions could be recovered later.
+A dedicated recovery directory was prepared on `AZ-LAB01`'s separate managed disk. The test files were created before the initial backup so that their original versions could be recovered later.
 
 <img src="../Images/VM%20Recovery%20Test%20Files.png" width="1000"/>
 
@@ -127,14 +126,6 @@ Azure VM backup was enabled for `AZ-LAB01`. An on-demand backup was initiated be
 `AZ-LAB01` was assessed using Azure Update Manager after the baseline recovery point was confirmed.
 
 A temporary public IP was configured to support outbound connectivity, before being removed at the end of phase 6 to avoid incurring further charges. No public inbound RDP rule was configured, and administration remained through Azure Bastion Developer.
-
-|Assessment Attribute|Result|
-|---|---|
-|Assessment Status|`Succeeded`|
-|Critical Updates Missing|`0`|
-|Security Updates Missing|`1`|
-|Other Applicable Updates|`2`|
-|Pending Reboot|`Can Request Reboot`|
 
 <img src="../Images/Update%20Manager%20Recommended%20Updates.png" width="1000"/>
 
