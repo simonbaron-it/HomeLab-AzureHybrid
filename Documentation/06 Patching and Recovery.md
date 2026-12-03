@@ -167,7 +167,7 @@ The baseline recovery point was selected in the Azure VM Backup File Recovery wo
 
 > The file recovery executable and its temporary access password were not committed to the public repository. The mounted volume was unmounted after the recovery test.
 >
-> Files were recovered to `CLIENT01` and copied to its `(C:)` drive, not restored in place to the live `AZ-LAB01` volume.
+> Files were recovered to `CLIENT01` and copied to its `(C:)` drive, rather than restored in place to the live `AZ-LAB01` volume.
 
 ## Validation Summary
 
