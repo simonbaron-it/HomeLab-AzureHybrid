@@ -78,7 +78,7 @@ Get-Volume |
 |OS and Data Volumes|`Healthy`, `Free space: 115505999872`|
 
 ### Recovery Test Data Preparation
-A dedicated recovery directory was prepared on `AZ-LAB01`'s separate managed disk. The test files were created before the initial backup so that their original versions could be recovered later.
+A dedicated recovery directory was prepared on `AZ-LAB01`'s OS disk `(C:)`. The test files were created before the initial backup so that their original versions could be recovered later.
 
 <img src="../Images/VM%20Recovery%20Test%20Files.png" width="1000"/>
 
@@ -139,10 +139,10 @@ After patching and server health validation, the recovery test data was modified
 
 ```powershell
 'Updated configuration: Version 2' |
-    Set-Content 'E:\Recovery-Test\Config-Test.txt'
+    Set-Content 'C:\Recovery-Test\Config-Test.txt'
 
 'Created after patch installation' |
-    Set-Content 'E:\Recovery-Test\Post-Maintenance.txt'
+    Set-Content 'C:\Recovery-Test\Post-Maintenance.txt'
 ```
 
 <img src="../Images/Post%20Maintenance.png" width="1000"/>
@@ -152,10 +152,10 @@ After patching and server health validation, the recovery test data was modified
 To test recovery without affecting operational services, two controlled changes were made to the test files after both backup recovery points had been created.
 
 ```powershell
-Remove-Item 'E:\Recovery-Test\Delete-Me.txt'
+Remove-Item 'C:\Recovery-Test\Delete-Me.txt'
 
 'Incorrect configuration: Version 3' |
-    Set-Content 'E:\Recovery-Test\Config-Test.txt'
+    Set-Content 'C:\Recovery-Test\Config-Test.txt'
 ```
 
 <img src="../Images/Data%20Loss%20Simulation.png" width="1000"/>
