@@ -29,8 +29,8 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |03 - Hybrid Management|Onboard `FS01` and `MGMT01` to Azure Arc|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |04 - Monitoring|Log Analytics, Data Collection Rules, KQL and alert testing|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |05 - Hybrid Storage|Azure Files, File Sync and synchronisation diagnostics|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
-|06 - Operations|Update Manager, Azure VM backup and file-level recovery|![In Progress](https://img.shields.io/badge/-In%20Progress-yellow)|
-|07 - Automation|Azure PowerShell, Bicep and hybrid health checks|![Planned](https://img.shields.io/badge/-Planned-lightgrey)|
+|06 - Operations|Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
+|07 - Automation|Azure PowerShell, Bicep and hybrid health checks|![In Progress](https://img.shields.io/badge/-In%20Progress-yellow)|
 |08 - Validation|Simulated incidents, runbooks, final testing and documentation|![Planned](https://img.shields.io/badge/-Planned-lightgrey)|
 
 ## Technical Documentation
@@ -43,11 +43,11 @@ The build will be documented as a series of practical engineering guides, listed
 |Hybrid Management|[Azure Arc & Hybrid Server Management](Documentation/03%20Hybrid%20Management.md)|
 |Azure Monitoring|[Log Analytics Workspace, Data Collection Rules & Alerts](Documentation/04%20Azure%20Monitoring.md)|
 |File Services|[Azure Files Share, Azure File Sync Agent & Storage Sync Service](Documentation/05%20Hybrid%20Storage.md)|
-|Patching and Recovery|![In Progress](https://img.shields.io/badge/Status-In%20Progress-yellow)|
-|Automation|![Planned](https://img.shields.io/badge/Status-Planned-lightgrey)|
+|Patching and Recovery|[Windows Update Manager, Recovery Services Vault & Azure Backup](Documentation/06%20Patching%20and%20Recovery.md)|
+|Automation|![In Progress](https://img.shields.io/badge/Status-In%20Progress-yellow)|
 |Testing|![Planned](https://img.shields.io/badge/Status-Planned-lightgrey)|
 
-## Technical Skills Being Developed
+## Technical Skills Developed
 - <b>Azure Infrastructure Administration:</b> Deploy, configure and secure Azure Virtual Machines, Virtual Networks, Network Security Groups, RBAC and cloud resources.
 - <b>Hybrid Identity & Server Management:</b> Integrate on-premises Active Directory with Microsoft Entra ID using Cloud Sync, and manage Windows servers through Azure Arc.
 - <b>Azure Monitoring:</b> Implement Azure Monitor, Log Analytics, KQL queries and alerting to monitor infrastructure.
