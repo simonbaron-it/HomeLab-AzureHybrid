@@ -52,9 +52,9 @@ The implementation uses Azure Update Manager to assess and install applicable Wi
 
 Test files are created on the VM's disk before the first backup. After maintenance, a second recovery point captures the updated state. An earlier recovery point is then used to retrieve intentionally deleted or modified files and verify their integrity.
 
-<i>Insert Architecture Diagram</i>
+<img src="../Images/Phase%206%20Architecture%20Diagram.png" width="1000"/>
 
-> Deployment Decision?
+> **Deployment Decision:** The existing `AZ-LAB01` VM was selected for controlled patching and recovery testing to avoid disrupting on-premises services. Azure Backup was configured with an Enhanced policy and short retention periods to limit ongoing costs. File-level recovery was performed using the `CLIENT01` VM, allowing individual files to be restored without requiring a full VM recovery.
 
 ## Pre-Maintenance Preparation
 
