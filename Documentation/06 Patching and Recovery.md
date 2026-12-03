@@ -75,7 +75,7 @@ Get-Volume |
 |---|---|
 |VM Power State|`Running`|
 |Windows Server Version/OS Build|`Version 2009`, `Build 26100`|
-|OS and Data Volumes|`Healthy`, `Free space: 115505999872`|
+|OS and Data Volumes|`Healthy`, `Free space: 115505999872 bytes`|
 
 ### Recovery Test Data Preparation
 A dedicated recovery directory was prepared on `AZ-LAB01`'s OS disk `(C:)`. The test files were created before the initial backup so that their original versions could be recovered later.
@@ -167,7 +167,7 @@ The baseline recovery point was selected in the Azure VM Backup File Recovery wo
 
 > The file recovery executable and its temporary access password were not committed to the public repository. The mounted volume was unmounted after the recovery test.
 >
-> Files were recovered to `CLIENT01`, not restored in place to the live `AZ-LAB01` volume.
+> Files were recovered to `CLIENT01` and copied to it's `(C:)` drive, not restored in place to the live `AZ-LAB01` volume.
 
 ## Validation Summary
 
@@ -192,7 +192,7 @@ Key considerations included:
 - Restricting Azure Update Manager deployment to the Azure test VM rather than automatically patching `MGMT01`, `FS01` or the domain controllers.
 - Retaining Azure Bastion Developer for VM administration without creating a public inbound RDP rule.
 - Removing any temporary public IP after maintenance or recovery operations.
-- Using a dedicated test directory on the Azure managed data disk rather than modifying production-style file services.
+- Using a dedicated test directory on the Azure VM OS disk rather than modifying production-style file services.
 - Reviewing vault soft-delete, retention and immutability settings before enabling protection or cleanup.
 - Unmounting temporary recovery volumes at the end of the test.
 - Distinguishing Azure VM Backup from Azure File Sync and the separate backup requirements for `FS01` or Azure Files.
