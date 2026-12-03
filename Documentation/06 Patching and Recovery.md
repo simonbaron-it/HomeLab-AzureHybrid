@@ -145,24 +145,50 @@ After patching and server health validation, the recovery test data was modified
     Set-Content 'E:\Recovery-Test\Post-Maintenance.txt'
 ```
 
-|Recovery Point|Expected Test File State|Actual Timestamp / Verification|
-|---|---|---|
-|Baseline|`Config-Test.txt` Version 1; `Delete-Me.txt` present||
-|Post-maintenance|`Config-Test.txt` Version 2; `Post-Maintenance.txt` present||
+<img src="../Images/Post%20Maintenance.png" width="1000"/>
 
 ## File-Level Recovery Validation
 ### Simulated Data Loss
-### Recovery Point Mount and File Retrieval
-### Recovered File Integrity
+To test recovery without affecting operational services, two controlled changes were made to the test files after both backup recovery points had been created.
 
-## Validation and Testing
+```powershell
+Remove-Item 'E:\Recovery-Test\Delete-Me.txt'
+
+'Incorrect configuration: Version 3' |
+    Set-Content 'E:\Recovery-Test\Config-Test.txt'
+```
+
+<img src="../Images/Data%20Loss%20Simulation.png" width="1000"/>
+
+### Recovery Point Mount and File Retrieval
+The baseline recovery point was selected in the Azure VM Backup File Recovery workflow. The temporary recovery executable was downloaded and run on the `CLIENT01` Hyper-V VM. The mounted backup volume was then inspected for the original test files.
+
+<img src="../Images/Recovered%20Data.png" width="1000"/>
+
+> The file recovery executable and its temporary access password were not committed to the public repository. The mounted volume was unmounted after the recovery test.
+>
+> Files were recovered to `CLIENT01`, not restored in place to the live `AZ-LAB01` volume.
+
+## Validation Summary
+
+|Test|Action|
+|---|---|
+|Server Baseline|Checked OS health and disks availability|
+|Backup Policy|Configured vault and VM backup policy|
+|Baseline Backup|Ran backup before maintenance; confirmed recovery point|
+|Update Assessment|Assessed `AZ-LAB01` with Azure Update Manager|
+|Patch Deployment|Installed applicable updates|
+|Second Recovery Point|Backed up updated test files|
+|Simulated Data Loss|Deleted and overwrote selected test files|
+|File-Level Recovery|Retrieved files from baseline recovery point|
+|Security and Cleanup|Unmounted disks; removed temporary IP; reviewed backup retention|
 
 ## Security and Operational Considerations
 
 ### Patching and Backup Security
 The implementation was designed to support operational maintenance and recovery without exposing additional public management services or disrupting the existing hybrid infrastructure.
 
-Key considerations include:
+Key considerations included:
 - Restricting Azure Update Manager deployment to the Azure test VM rather than automatically patching `MGMT01`, `FS01` or the domain controllers.
 - Retaining Azure Bastion Developer for VM administration without creating a public inbound RDP rule.
 - Removing any temporary public IP after maintenance or recovery operations.
@@ -175,12 +201,12 @@ Key considerations include:
 The Phase 1 monthly budget of £20, with alerts at 50%, 80% and 100%, remained the reference point for the Phase 6 deployment. Additional costs were reviewed for protected VM backup, recovery-point storage, snapshot retention, and any additional VM runtime during patching and recovery testing.
 
 ## Phase 6 Summary
-Phase 6...
-- Windows Server Maintenance:
-- Azure Backup:
-- Recovery Point Validation:
-- File-Level Recovery:
-- Security and Cost:
+Phase 6 focused on Windows Server maintenance, Azure VM protection and disaster recovery using Azure Update Manager and Azure Backup. The implementation provided practical experience in assessing operating system updates, configuring backup policies, managing recovery points and performing controlled file-level recovery.
+- Windows Server Maintenance: Used Azure Update Manager to assess available Windows Server updates on `AZ-LAB01` and perform a controlled patch deployment, with post-maintenance health and update status reviewed.
+- Azure Backup: Deployed a Recovery Services vault with an Enhanced backup policy to protect `AZ-LAB01`, configuring daily backups, recovery-point retention and locally redundant backup storage.
+- Recovery Point Validation: Created recovery points before and after the maintenance exercise to preserve baseline and modified test data for recovery testing.
+- File-Level Recovery: Tested file-level recovery using an Azure VM backup recovery point, mounting the recovered volumes on `CLIENT01` to access the original test data without restoring the entire VM.
+- Security and Cost: Retained Azure Bastion Developer for secure administration, restricted patching to the Azure VM, reviewed backup retention and storage costs, and removed temporary resources where no longer required.
 
 ## Next Steps
 **Phase 7: Automation** will focus on Azure PowerShell, Bicep and hybrid infrastructure health checks to automate common administrative operations and support repeatable cloud deployments.
