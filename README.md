@@ -31,7 +31,6 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |05 - Hybrid Storage|Azure Files, File Sync and synchronisation diagnostics|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |06 - Operations|Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |07 - Automation|Azure PowerShell, Bicep and hybrid health checks|![In Progress](https://img.shields.io/badge/-In%20Progress-yellow)|
-|08 - Validation|Simulated incidents, runbooks, final testing and documentation|![Planned](https://img.shields.io/badge/-Planned-lightgrey)|
 
 ## Technical Documentation
 The build will be documented as a series of practical engineering guides, listed below. Screenshots and command output will be included where they provide useful evidence.
@@ -45,7 +44,6 @@ The build will be documented as a series of practical engineering guides, listed
 |File Services|[Azure Files Share, Azure File Sync Agent & Storage Sync Service](Documentation/05%20Hybrid%20Storage.md)|
 |Patching and Recovery|[Windows Update Manager, Recovery Services Vault & Azure Backup](Documentation/06%20Patching%20and%20Recovery.md)|
 |Automation|![In Progress](https://img.shields.io/badge/Status-In%20Progress-yellow)|
-|Testing|![Planned](https://img.shields.io/badge/Status-Planned-lightgrey)|
 
 ## Technical Skills Developed
 - <b>Azure Infrastructure Administration:</b> Deploy, configure and secure Azure Virtual Machines, Virtual Networks, Network Security Groups, RBAC and cloud resources.
