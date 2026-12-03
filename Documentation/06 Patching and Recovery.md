@@ -135,7 +135,7 @@ A controlled, one-time update deployment was performed using Azure Update Manage
 <img src="../Images/Update%20Manager%20Summary.png" width="1000"/>
 
 ## Post-Maintenance Backup
-After patching and server health validation, the recovery test data was modified and a second backup was created to record the new state.
+After patching and server health validation, the recovery test data was modified and a second backup completed successfully to record the new state.
 
 ```powershell
 'Updated configuration: Version 2' |
@@ -167,7 +167,7 @@ The baseline recovery point was selected in the Azure VM Backup File Recovery wo
 
 > The file recovery executable and its temporary access password were not committed to the public repository. The mounted volume was unmounted after the recovery test.
 >
-> Files were recovered to `CLIENT01` and copied to it's `(C:)` drive, not restored in place to the live `AZ-LAB01` volume.
+> Files were recovered to `CLIENT01` and copied to its `(C:)` drive, not restored in place to the live `AZ-LAB01` volume.
 
 ## Validation Summary
 
