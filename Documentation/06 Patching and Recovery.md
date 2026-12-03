@@ -89,7 +89,7 @@ A Recovery Services vault was configured to hold the protected VM's backup data.
 
 |Setting|Configuration|
 |---|---|
-|Vault Name|`rsv-hybridlab-swc-01 `|
+|Vault Name|`rsv-hybridlab-swc-01`|
 |Resource Group|`rg-hybridlab-swc-01`|
 |Region|`Sweden Central`|
 |Backup Storage Redundancy|`LRS`|
@@ -130,7 +130,7 @@ A temporary public IP was configured to support outbound connectivity, before be
 <img src="../Images/Update%20Manager%20Recommended%20Updates.png" width="1000"/>
 
 ### Update Deployment
-A controlled, one-time update deployment was performed using Azure Update Manager. The maintenance scope was restricted to `AZ-LAB01`. the on-premises Azure Arc-enabled servers were not included.
+A controlled, one-time update deployment was performed using Azure Update Manager. The maintenance scope was restricted to `AZ-LAB01`. The on-premises Azure Arc-enabled servers were not included.
 
 <img src="../Images/Update%20Manager%20Summary.png" width="1000"/>
 
@@ -173,7 +173,7 @@ The baseline recovery point was selected in the Azure VM Backup File Recovery wo
 
 |Test|Action|
 |---|---|
-|Server Baseline|Checked OS health and disks availability|
+|Server Baseline|Checked OS health and disk availability|
 |Backup Policy|Configured vault and VM backup policy|
 |Baseline Backup|Ran backup before maintenance; confirmed recovery point|
 |Update Assessment|Assessed `AZ-LAB01` with Azure Update Manager|
@@ -202,11 +202,11 @@ The Phase 1 monthly budget of £20, with alerts at 50%, 80% and 100%, remained t
 
 ## Phase 6 Summary
 Phase 6 focused on Windows Server maintenance, Azure VM protection and disaster recovery using Azure Update Manager and Azure Backup. The implementation provided practical experience in assessing operating system updates, configuring backup policies, managing recovery points and performing controlled file-level recovery.
-- Windows Server Maintenance: Used Azure Update Manager to assess available Windows Server updates on `AZ-LAB01` and perform a controlled patch deployment, with post-maintenance health and update status reviewed.
-- Azure Backup: Deployed a Recovery Services vault with an Enhanced backup policy to protect `AZ-LAB01`, configuring daily backups, recovery-point retention and locally redundant backup storage.
-- Recovery Point Validation: Created recovery points before and after the maintenance exercise to preserve baseline and modified test data for recovery testing.
-- File-Level Recovery: Tested file-level recovery using an Azure VM backup recovery point, mounting the recovered volumes on `CLIENT01` to access the original test data without restoring the entire VM.
-- Security and Cost: Retained Azure Bastion Developer for secure administration, restricted patching to the Azure VM, reviewed backup retention and storage costs, and removed temporary resources where no longer required.
+- **Windows Server Maintenance:** Used Azure Update Manager to assess available Windows Server updates on `AZ-LAB01` and perform a controlled patch deployment, with post-maintenance health and update status reviewed.
+- **Azure Backup:** Deployed a Recovery Services vault with an Enhanced backup policy to protect `AZ-LAB01`, configuring daily backups, recovery-point retention and locally redundant backup storage.
+- **Recovery Point Validation:** Created recovery points before and after the maintenance exercise to preserve baseline and modified test data for recovery testing.
+- **File-Level Recovery:** Tested file-level recovery using an Azure VM backup recovery point, mounting the recovered volumes on `CLIENT01` to access the original test data without restoring the entire VM.
+- **Security and Cost:** Retained Azure Bastion Developer for secure administration, restricted patching to the Azure VM, reviewed backup retention and storage costs, and removed temporary resources where no longer required.
 
 ## Next Steps
 **Phase 7: Automation** will focus on Azure PowerShell, Bicep and hybrid infrastructure health checks to automate common administrative operations and support repeatable cloud deployments.
