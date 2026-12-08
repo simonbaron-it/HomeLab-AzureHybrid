@@ -32,7 +32,7 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |07 - Automation|Infrastructure as Code and Deployment Automation|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 
 ## Technical Documentation
-The build will be documented as a series of practical engineering guides, listed below. Screenshots and command output will be included where they provide useful evidence.
+The project is documented across seven implementation phases, with each technical guide covering configuration, deployment decisions, validation and operational considerations. Screenshots and command output provide supporting evidence where relevant.
 
 |Area|Documentation|
 |---|---|
@@ -49,5 +49,5 @@ The build will be documented as a series of practical engineering guides, listed
 - <b>Hybrid Identity & Server Management:</b> Integrate on-premises Active Directory with Microsoft Entra ID using Cloud Sync, and manage Windows servers through Azure Arc.
 - <b>Azure Monitoring:</b> Implement Azure Monitor, Log Analytics, KQL queries and alerting to monitor infrastructure.
 - <b>Hybrid Storage, Backup & Recovery:</b> Configure Azure Files and File Sync, manage server patching through Azure Update Manager, and validate backup and recovery procedures.
-- <b>PowerShell & Infrastructure as Code:</b> Automate infrastructure administration, health checks and reporting using PowerShell, and deploy Azure resources using Bicep.
+- <b>Infrastructure as Code & Automation:</b> Develop modular Bicep templates, deploy and validate Azure infrastructure using Azure CLI, automate template validation with GitHub Actions, and configure secure Microsoft Entra OIDC authentication for deployment previews.
 - <b>Infrastructure Security & Governance:</b> Apply least-privilege access, network security controls, resource governance and Azure cost management practices.
