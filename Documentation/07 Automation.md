@@ -54,7 +54,7 @@ The Phase 7 workflow separates infrastructure definitions, deployment operations
 
 GitHub Actions validates the Bicep files when changes are pushed or submitted through a pull request. A separate, manually triggered workflow uses Microsoft Entra workload identity federation to authenticate to Azure and run `What-If` against the test resource group. The GitHub workflow does not automatically deploy or modify resources.
 
-<i>Insert Architeture Diagram</i>
+<img src="../Images/Phase%207%20Architecture%20diagram.png" width="1000"/>
 
 > **Deployment Decision:** The existing Azure network and VM are excluded from Bicep deployment targets. The temporary IaC network uses a separate resource group and non-overlapping IP range, allowing templates to be created, modified and removed without disrupting the established hybrid environment.
 >
