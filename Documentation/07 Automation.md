@@ -1,283 +1,335 @@
 # Automation
-> This documentation covers the automation of Azure infrastructure administration and hybrid environment health checks using Azure PowerShell and Bicep.
+> This documentation covers the implementation of Infrastructure as Code (IaC) and Azure deployment automation using Bicep, Azure CLI and GitHub Actions.
 >
-> The implementation focuses on resource inventory, virtual machine lifecycle management, consolidated infrastructure reporting, repeatable Azure resource deployment, operational validation and cost management.
+>The implementation focuses on reusable infrastructure definitions, deployment validation, repeatability, version-controlled change management, secure GitHub-to-Azure authentication and cost-controlled resource cleanup.
 
 ## Scenario and Objectives
 
 ### Business Scenario
-A simulated organisation operates Windows Server 2025 infrastructure across an on-premises Hyper-V lab and Microsoft Azure. Previous phases introduced hybrid identity synchronisation, Azure Arc management, Azure Monitor, Azure File Sync, and Azure VM patching and recovery.
+A simulated organisation operates Windows Server 2025 infrastructure across an on-premises Hyper-V lab and Microsoft Azure. Previous phases established an Azure workload environment, hybrid identity synchronisation, Azure Arc management, monitoring, file synchronisation, and VM patching and recovery.
 
-As the infrastructure environment expands, the IT team requires repeatable methods of managing cloud resources, reporting on infrastructure health and deploying consistent configurations. The objective is to reduce reliance on manual Azure portal administration by introducing PowerShell automation and Infrastructure as Code (IaC), while retaining the existing operational and security controls.
+As the Azure environment develops, the infrastructure team requires a repeatable method for deploying and modifying cloud infrastructure rather than relying exclusively on manual configuration in the Azure portal. Infrastructure changes should be defined in source control, validated before deployment and reviewed for their potential impact.
+
+The objective of Phase 7 is to introduce Infrastructure as Code and an automated validation workflow while keeping the established hybrid environment operational and avoiding unnecessary Azure expenditure.
 
 ### Objectives
-- Configure Azure PowerShell and verify authenticated access to the existing Azure subscription and resources.
-- Develop a script to inventory Azure resources and export their configuration to CSV.
-- Automate controlled start, status and deallocation operations for the Azure VM `AZ-LAB01`.
-- Extend the existing on-premises infrastructure health reporting with Azure resource and hybrid management checks.
-- Combine on-premises and Azure results into a consolidated infrastructure health report.
-- Create modular Bicep templates for repeatable deployment of an isolated Azure network, with an optional Windows Server VM deployment.
-- Validate script behaviour, Bicep deployments, resource isolation, security and cleanup.
+- Prepare Azure CLI, Bicep and Visual Studio Code for infrastructure deployment.
+- Define Azure networking through reusable Bicep modules and a parameter file.
+- Validate Bicep syntax and Azure Resource Manager deployments before making changes.
+- Deploy an isolated virtual network, subnet and network security group (NSG) using Azure CLI.
+- Demonstrate deployment repeatability and controlled changes through parameterisation.
+- Define a Windows Server 2025 virtual machine using Bicep without requiring a second VM deployment.
+- Introduce GitHub Actions to automatically validate Bicep templates following repository changes.
+- Configure Microsoft Entra workload identity federation for a manually triggered, authenticated Azure deployment preview.
+- Validate security, resource isolation and cleanup while preserving existing hybrid services.
 
 ## Scope
-Phase 7 introduces automation for resources already deployed in the hybrid infrastructure lab. Azure PowerShell is used to query and administer selected resources in `rg-hybridlab-swc-01`, while the existing on-premises `InfrastructureHealthCheck.ps1` script is retained and supplemented with separate Azure checks.
+Phase 7 introduces declarative deployment automation to the Azure infrastructure established in Phase 1. Bicep defines a temporary network environment, Azure CLI is used for deployment validation and execution, and GitHub Actions provides automated template checks and an authenticated `What-If` preview.
 
-Bicep deployment exercises are isolated in the temporary resource group `rg-hybridlab-iac-01`, using a separate `10.40.0.0/16` virtual network. This allows deployment, parameterisation, validation and cleanup without modifying the existing Azure workload network or services established in Phases 1–6.
+The implementation is deliberately isolated from the existing Azure resources. A dedicated test resource group, `rg-hybridlab-iac-01`, is used to deploy a VNet, workload subnet and NSG within `10.40.0.0/16`. The existing `rg-hybridlab-swc-01` resources and `10.30.0.0/16` workload network remain unchanged.
 
 > Phase 7 does not introduce a site-to-site VPN, change the existing Active Directory or Cloud Sync configuration, alter `FS01` file synchronisation endpoints, or reconfigure the Azure Backup policy. Bicep deployment of a second Azure VM is a controlled exercise subject to VM availability and cost.
->
->The automation scripts distinguish resource existence and Azure control-plane status from end-to-end service health. Existing monitoring, synchronisation and backup tests remain the authoritative operational checks for those services.
 
 ## Phase 7 Infrastructure
 
 |Component|Configuration|
 |---|---|
-|On-Premises Management Server|`MGMT01` — `10.10.10.30`|
-|On-Premises File Server|`FS01` — `10.10.10.20`|
-|Existing AD Domain|`baron.example.com`|
 |Azure Region|`Sweden Central`|
-|Existing Resource Group|`rg-hybridlab-swc-01`|
-|Existing Azure VM|`AZ-LAB01` — `Standard_B2s_v2`|
-|Existing Virtual Network|`vnet-hybridlab-swc-01` — `10.30.0.0/16`|
-|Azure Arc Targets|`MGMT01`, `FS01`|
-|Log Analytics Workspace|`law-hybridlab-swc-01`|
-|Azure Storage Account|`sthybridfileswc01`|
-|Recovery Services Vault|`rsv-hybridlab-swc-01`|
-|Automation Tools|`PowerShell 7`, `Az PowerShell modules`, `VS Code`, `Bicep CLI`|
-|Existing On-Premises Script|`InfrastructureHealthCheck.ps1`|
-|Phase 7 Automation Scripts|`Get-AzureInventory.ps1`, `Set-LabVmState.ps1`, `Get-HybridHealth.ps1`, `Merge-HealthReports.ps1`|
-|Local Reporting Directory|`C:\LabAutomation\Output`|
-|Bicep Test Resource Group|`rg-hybridlab-iac-01`|
-|Bicep Test Network|`vnet-iaclab-01` — `10.40.0.0/16`|
-|Bicep Test Subnet|`snet-iaclab-workloads-01` — `10.40.1.0/24`|
-|Bicep Test NSG|`nsg-iaclab-01`|
-|Test VM|`AZ-IAC01`|
+|IaC Test Resource Group|`rg-hybridlab-iac-test-01`|
+|IaC Test Virtual Network|`vnet-iaclab-01` — `10.40.0.0/16`|
+|IaC Workload Subnet|`snet-iaclab-workloads-01` — `10.40.1.0/24`|
+|IaC Network Security Group|`nsg-iaclab-01`|
+|Infrastructure as Code|Azure Bicep, modular templates and `.bicepparam`|
+|Deployment Tool|Azure CLI|
+|Development Environment|Visual Studio Code with Bicep extension|
+|Source Control|Existing `HomeLab-AzureHybrid` GitHub repository|
+|CI Workflow|`.github/workflows/bicep-ci.yml`|
+|GitHub Environment|`iac-test`|
+|Workload Identity|Microsoft Entra application with GitHub OIDC federation|
+|Optional VM Definition|`AZ-IAC01` — template validation only|
 |Existing Cost Budget|£20 monthly; alerts at 50%, 80% and 100%|
 
 ## Automation Architecture
-Phase 7 uses two complementary automation approaches. Azure PowerShell retrieves current Azure configuration and performs controlled operational actions, while Bicep defines Azure resources declaratively for repeatable deployment. The original on-premises health-check script continues to assess Windows Server, Active Directory, DNS, DHCP and file-service functions. A separate Azure health-check script uses the Azure management plane and selected local checks, with both reports combined into a shared CSV format.
+The Phase 7 workflow separates infrastructure definitions, deployment operations and automated validation. Bicep templates and parameter files are stored in GitHub, while reusable modules define Azure network resources. Azure CLI performs local validation, previews resource changes and deploys the temporary infrastructure into a dedicated resource group.
 
-The Bicep test environment remains separate from the established hybrid lab. No connectivity between the test network and the existing on-premises or Azure networks is required for the network deployment exercise.
+GitHub Actions validates the Bicep files when changes are pushed or submitted through a pull request. A separate, manually triggered workflow uses Microsoft Entra workload identity federation to authenticate to Azure and run `What-If` against the test resource group. The GitHub workflow does not automatically deploy or modify resources.
 
 <i>Insert Architeture Diagram</i>
 
-> **Deployment Decision:** Azure resource administration and reporting were separated from the existing on-premises health-check implementation. This preserves the established checks and avoids introducing Azure dependencies into the original script. Infrastructure as Code exercises are deployed into a dedicated temporary resource group to protect the resources configured during Phases 1–6.
+> **Deployment Decision:** The existing Azure network and VM are excluded from Bicep deployment targets. The temporary IaC network uses a separate resource group and non-overlapping IP range, allowing templates to be created, modified and removed without disrupting the established hybrid environment.
+>
+> **Automation Decision:** GitHub Actions performs credential-free Bicep validation automatically. Azure authentication and change previews are restricted to manual execution using an environment-scoped federated identity rather than a stored client secret.
 
-## Azure PowerShell Preparation
+## Azure CLI and Bicep Preparation
 
 ### Tooling and Authentication
-PowerShell 7 and the required Az PowerShell modules were prepared for Azure resource administration. Windows PowerShell 5.1 was retained for compatibility with the existing on-premises script and its Windows Server administration modules.
+Azure CLI, Bicep and Visual Studio Code are used for the IaC implementation. The tools are installed on a Windows management workstation rather than on the existing domain controllers or Cloud Sync host.
 
 |Tool|Configuration|
 |---|---|
-|PowerShell 7 Version|`version tested`|
-|Az PowerShell Modules|`module versions or installation confirmation`|
-|Az.ConnectedMachine|`cmdlet/module verification`|
-|Visual Studio Code|`installation or version`|
-|Bicep CLI|`version`|
-|Authentication Method|`Interactive Microsoft Entra sign-in with MFA`|
-|Azure Subscription Context|`subscription name`|
+|Azure CLI|`[Record version used]`|
+|Bicep CLI|`[Record version used]`|
+|Visual Studio Code|`[Record version used]`|
+|Bicep Extension|`ms-azuretools.vscode-bicep`|
+|Git|`[Record version used]`|
+|Azure Authentication|Interactive Microsoft Entra sign-in|
+|Subscription Context|`[Record subscription name; omit IDs from screenshots]`|
 
-The active Azure context and access to the existing resource group were verified before executing any automation. Resource discovery was initially performed through read-only PowerShell commands.
-
-```powershell
-Connect-AzAccount
-Get-AzSubscription | Select-Object Name, Id, State
-Set-AzContext -SubscriptionId '<SUBSCRIPTION-ID>'
-
-Get-AzContext
-Get-AzResourceGroup -Name 'rg-hybridlab-swc-01'
-Get-AzVM -ResourceGroupName 'rg-hybridlab-swc-01' -Name 'AZ-LAB01' -Status
-```
-
-<i>Screenshot?</i>
-
-## Azure Resource Inventory Automation
-
-### Inventory Script
-**[Get-AzureInventory.ps1](.\Scripts\Get-AzureInventory.ps1)** queries Azure resources within the existing resource group and exports selected configuration fields to a timestamped CSV. The script uses the active Azure PowerShell session and does not require credentials to be stored in its source code.
-
-|Setting|Configuration|
-|---|---|
-|Script|`Scripts/Get-AzureInventory.ps1`|
-|Query Scope|`rg-hybridlab-swc-01`|
-|Primary Cmdlet|`Get-AzResource`|
-|Recorded Fields|Resource name, resource type, resource group, region, tags and subscription reference|
-|Output Format|CSV|
-|Output Directory||
-|Azure Changes|None — read-only inventory|
-
-### Inventory Validation
-The exported inventory was compared with the resource group contents in the Azure portal to verify the script's scope and accuracy. A second execution was used to confirm that the report could be generated repeatedly with a new timestamp.
-
-<i>Screenshot?</i>
-
-## Azure VM Lifecycle Automation
-
-### VM Management Script
-**[Set-LabVmState.ps1](.\Scripts\Set-LabVmState.ps1)** provides controlled status, start and deallocation operations for `AZ-LAB01`. The script accepts an explicit action, checks the VM's existing state and uses PowerShell's `SupportsShouldProcess` functionality to support confirmation and `-WhatIf` previews before performing a change.
+The Azure CLI account context is checked before any template validation or deployment to confirm that commands target the intended subscription.
 
 ```powershell
-.\Scripts\Set-LabVmState.ps1 -Action Status
-.\Scripts\Set-LabVmState.ps1 -Action Start -WhatIf
-.\Scripts\Set-LabVmState.ps1 -Action Start
-.\Scripts\Set-LabVmState.ps1 -Action Deallocate -WhatIf
-.\Scripts\Set-LabVmState.ps1 -Action Deallocate
+az login
+az account list --output table
+az account set --subscription '<SUBSCRIPTION-ID>'
+az account show --query '{subscription:name,subscriptionId:id}' --output json
 ```
 
-### Lifecycle Validation
-<i>Screenshot?</i>
-
-## Hybrid Infrastructure Health Checks
-
-### Existing On-Premises Health Reporting
-The existing `InfrastructureHealthCheck.ps1` script from the on-premises infrastructure project was retained. It provides checks for server connectivity, Windows services, DNS, Active Directory replication, DHCP failover, SMB access and disk capacity.
-
-It generates an `InfrastructureHealth-*.csv` file using the following fields: `Time`, `Category`, `Target`, `Check`, `Status` and `Detail`.
-
-### Azure Health Reporting
-**[Get-HybridHealth.ps1](.\Scripts\Get-HybridHealth.ps1)** extends the reporting model with selected Azure control-plane and local service checks. Its output follows the same CSV column structure, enabling the reports to be merged without altering the existing on-premises script.
-
-|Check|Source|Meaning|
-|---|---|---|
-|`AZ-LAB01` Power State|Azure Compute|Reports VM running, deallocated or another state|
-|`MGMT01`, `FS01` Arc Status|Azure Arc|Reports the Azure-side connection state|
-|Log Analytics Workspace|Azure Resource Manager|Confirms the workspace resource exists|
-|Storage Account|Azure Resource Manager|Confirms the storage account resource exists|
-|Recovery Services Vault|Azure Resource Manager|Confirms the backup vault resource exists|
-|Selected `MGMT01` Services|Local Windows service checks|Reports the relevant local service states|
-|`\\FS01\CompanyData` Access|Local network/SMB check|Confirms access for the current user context|
-
-> A successful workspace, storage account or vault existence check is not equivalent to successful telemetry ingestion, File Sync health or completed backup jobs. Those functions were assessed independently during Phases 4–6.
-
-<i>Screenshot?</i>
-
-### Consolidated Reporting
-The original on-premises health check and the new Azure health check produce separate CSV exports. **[Merge-HealthReports.ps1](.\Scripts\Merge-HealthReports.ps1) locates the latest report from each source and combines their contents into a consolidated infrastructure report.
-
-|Report|Filename Pattern|
-|---|---|
-|On-Premises|`InfrastructureHealth-*.csv`|
-|Azure / Hybrid|`AzureHealth-*.csv`|
-|Consolidated|`HybridHealthCombined-*.csv`|
-
-#### Report Validation
-<i>Screenshot?</i>
+<i>Screenshot</i>
 
 ## Infrastructure as Code with Bicep
 
 ### Template Structure
-Bicep was used to define a reusable Azure network deployment in source-controlled files, separating configuration parameters from infrastructure resource definitions. A standalone VM template was also prepared to demonstrate parameterised compute provisioning without modifying `AZ-LAB01`.
-
-```
-Bicep/
-├── main.bicep
-├── main.bicepparam
-├── vm.bicep
-└── modules/
-    └── network.bicep
-```
+The implementation separates the main deployment file, parameter values, network modules and optional compute definition. This avoids defining all infrastructure in a single template and allows individual components to be reused.
 
 |File|Purpose|
 |---|---|
-|`main.bicep`|Entry-point template defining inputs, tags, network module and outputs|
-|`main.bicepparam`|Deployment parameters for region, naming and network prefixes|
-|`modules/network.bicep`|Reusable VNet, workload subnet and NSG definitions|
-|`vm.bicep`|Optional Windows Server VM and private network interface deployment|
+|[`main.bicep`](../iac/main.bicep)|Deployment entry point; parameters, resource tags, module calls and outputs|
+|[`main.bicepparam`](../iac/main.bicepparam)|Sweden Central deployment parameters and test network addressing|
+|[`modules/nsg.bicep`](../iac/modules/nsg.bicep)|Reusable network security group definition and resource ID output|
+|[`modules/network.bicep`](../iac/modules/network.bicep)|Reusable VNet, subnet and NSG association|
+|[`optional-vm.bicep`](../iac/optional-vm.bicep)|Optional Windows Server 2025 VM definition; not deployed by the main template|
+|[`.github/workflows/bicep-ci.yml`](../.github/workflows/bicep-ci.yml)|Automated Bicep validation and manual Azure `What-If`|
 
-### Isolated Network Deployment
-The first Bicep exercise targets the temporary resource group `rg-hybridlab-iac-01`, rather than the existing `rg-hybridlab-swc-01` lab resource group.
+### Network Security Group Module
+The NSG module defines `nsg-iaclab-01` and exposes its resource ID to the network module. No custom public inbound RDP rule is included. Azure default NSG rules remain in effect.
 
-|Component|Test Deployment Configuration|
+<i>Screenshot</i>
+
+### Virtual Network and Subnet Module
+The network module defines `vnet-iaclab-01` with the `10.40.0.0/16` address space and a workload subnet of `10.40.1.0/24`. The subnet is associated with the NSG through the ID provided by the NSG module.
+
+Using the NSG module output introduces an explicit dependency between the module deployments while avoiding hard-coded resource IDs.
+
+<i>Screenshot</i>
+
+### Parameters and Resource Tagging
+A `.bicepparam` file separates environment-specific values from the resource definitions. Parameters configure location, naming, address prefixes and a `deploymentStage` tag used during controlled-change testing.
+
+|Parameter|Initial Configuration|
 |---|---|
-|Resource Group|`rg-hybridlab-iac-01`|
-|Region|`Sweden Central`|
-|Virtual Network|`vnet-iaclab-01`|
-|Address Space|`10.40.0.0/16`|
-|Workload Subnet|`snet-iaclab-workloads-01`|
-|Subnet Prefix|`10.40.1.0/24`|
-|Network Security Group|`nsg-iaclab-01`|
-|Public RDP Exposure|No custom inbound RDP allow rule|
+|`location`|`swedencentral`|
+|`namePrefix`|`iaclab`|
+|`vnetPrefix`|`10.40.0.0/16`|
+|`subnetPrefix`|`10.40.1.0/24`|
+|`deploymentStage`|`initial`|
 
-> The templates were checked with the Bicep linter and compiler before deployment. Azure Resource Manager `What-If` was then used to preview proposed changes and confirm that they were limited to the disposable resource group.
+> The `deploymentStage` parameter is subsequently changed to `reviewed` to demonstrate updating an existing resource through the declared template configuration.
+
+<i>Screenshot</i>
+
+## Azure CLI Deployment and Validation
+
+### Local Bicep Validation
+Bicep linting and compilation are used to identify template issues before any Azure resource changes. The parameter file is also compiled to verify that its values and references are compatible with the main template.
 
 ```powershell
-bicep lint '.\Bicep\main.bicep'
-bicep build '.\Bicep\main.bicep'
-
-New-AzResourceGroupDeployment `
-    -ResourceGroupName 'rg-hybridlab-iac-test-01' `
-    -TemplateParameterFile '.\Bicep\main.bicepparam' `
-    -WhatIf
+az bicep lint --file .\iac\main.bicep
+az bicep build --file .\iac\main.bicep
+az bicep build-params --file .\iac\main.bicepparam
 ```
 
-Following review of the preview, the same template can be deployed without `-WhatIf`.
+<i>Validation Result Screenshot</i>
 
-**Network deployment result:**
+### Isolated Test Resource Group
+Before deployment, a dedicated resource group is created in Sweden Central. Existing lab resources are not targeted or modified.
 
-<i>Screenshot?</i>
+```powershell
+az group create `
+    --name rg-hybridlab-iac-test-01 `
+    --location swedencentral
+```
+
+### Azure Resource Manager Validation and What-If
+Azure Resource Manager validation checks the proposed deployment in the target resource group. A `What-If` preview is then used to review which resources would be created or modified.
+
+```powershell
+az deployment group validate `
+    --resource-group rg-hybridlab-iac-test-01 `
+    --parameters .\iac\main.bicepparam
+
+az deployment group what-if `
+    --resource-group rg-hybridlab-iac-test-01 `
+    --parameters .\iac\main.bicepparam
+```
+
+<i>Screenshot</i>
+
+### Network Deployment
+After reviewing the preview, the main Bicep template is deployed to the temporary resource group using Azure CLI.
+
+```powershell
+az deployment group create `
+    --name phase7-network-initial `
+    --resource-group rg-hybridlab-iac-test-01 `
+    --parameters .\iac\main.bicepparam
+```
+
+The deployment result and resource configuration are verified through Azure CLI and the Azure portal.
+
+|Resource|Expected Configuration|Observed Result|
+|---|---|---|
+|Virtual Network|`vnet-iaclab-01`, `10.40.0.0/16`|`[Record]`|
+|Workload Subnet|`snet-iaclab-workloads-01`, `10.40.1.0/24`|`[Record]`|
+|Network Security Group|`nsg-iaclab-01`|`[Record]`|
+|Subnet NSG Association|Subnet references `nsg-iaclab-01`|`[Record]`|
+|Deployment State|`Succeeded`|`[Record]`|
+
+<i>Screenshot</i>
 
 ### Repeatability and Parameterisation
-A repeat `What-If` run is used to assess whether the deployed network matches the declared configuration. The template's prefix parameter can also be changed temporarily to demonstrate how resource names and the proposed deployment change in response to parameter values.
+The same Bicep deployment is previewed and executed again to verify that it converges on the declared configuration without creating a second network. Any unexpected changes are reviewed before proceeding.
 
-> The revised prefix is used for preview purposes only before restoring the original parameter; it is not necessary to deploy a second duplicate VNet.
+A controlled parameter change is then introduced by updating deploymentStage from `initial` to `reviewed`. `What-If` is used to inspect the proposed changes before the updated template is deployed.
 
-<i>Repeat Deployment Preview Screenshot?</i>
+```powershell
+az deployment group what-if `
+    --resource-group rg-hybridlab-iac-test-01 `
+    --parameters .\iac\main.bicepparam
+```
 
-### VM Template
-A separate `vm.bicep` template defines a Windows Server 2025 test VM, `AZ-IAC01`, using the isolated test network. It includes a private network interface, a managed OS disk, a configurable VM size and a secure administrator password parameter.
+The resulting resource tags are checked to confirm that the change was applied without changing the network address space, subnet or resource names.
 
-The template is validated through `bicep lint`, `bicep build` and a `What-If` preview. The VM is only deployed if the selected size is available within subscription limits and the estimated additional cost is acceptable.
+Repeat deployment result: [Record the actual second deployment result.]
 
-> Administrator credentials are supplied at deployment time and are not stored in source code or GitHub. No public IP or direct inbound RDP rule is introduced by the VM template.
-> 
-<i>Screenshot?</i>
+Parameter change result: [Record the actual tag change and verification output.]
+
+### Windows Server VM Template
+A separate `iac-vm.bicep` file defines a Windows Server 2025 test VM named `AZ-IAC01`. The template includes a configurable VM size, private network interface, managed OS disk and a secure administrator password parameter, with Trusted Launch, Secure Boot and vTPM configured.
+
+The compute template is deliberately not referenced by the main network deployment, ensuring the networking exercise does not automatically provision chargeable compute resources.
+
+```powershell
+az bicep lint --file .\iac\optional-vm.bicep
+az bicep build --file .\iac\optional-vm.bicep
+```
+
+> **Cost Decision:** Phase 1 already demonstrated deployment and administration of an Azure Windows Server VM. The Phase 7 compute template is intended to demonstrate Bicep resource modelling; a second VM is not required. Successful linting and compilation do not establish that the subscription can provision the selected image or VM size.
+
+<i>VM template validation result:</i>
+
+<i>Screenshot</i>
+
+## GitHub Actions Automation
+
+### Repository and Workflow Configuration
+The Bicep source files are placed under `iac/` in the existing GitHub repository and a workflow is defined in `.github/workflows/bicep-ci.yml`.
+
+GitHub Actions runs the Bicep validation job when relevant files are pushed or submitted through a pull request. The validation job checks out the repository, installs the Bicep tooling, lints the source files and compiles the main template, parameter file and optional VM template.
+
+> **CI Decision:** Template validation is separated from Azure authentication. Pull request and push events do not require Azure credentials and cannot deploy cloud resources through the supplied workflow.
+
+<i>Screenshot</i>
+
+### Pull Request Validation
+A dedicated feature branch is used to submit the Phase 7 IaC files. A pull request into `main` triggers the GitHub Actions validation job, allowing the template compilation results to be reviewed before the changes are merged.
+
+|Validation|Expected Result|Observed Result|
+|---|---|---|
+|Bicep Main Template Lint|No blocking errors|`[Record]`|
+|Main Template Compilation|Successful|`[Record]`|
+|Parameter File Compilation|Successful|`[Record]`|
+|VM Template Lint and Build|Successful|`[Record]`|
+|Azure Preview on Pull Request|Skipped; manual only|`[Record]`|
+
+<i>Pull request result:</i>
+
+<i>Screenshot</i>
+
+### Microsoft Entra Workload Identity Federation
+A dedicated Microsoft Entra application is used for secure authentication between GitHub Actions and Azure. An OIDC federated credential allows the workflow to obtain an Azure access token without storing a long-lived client secret in GitHub.
+
+The federated identity is tied to the GitHub repository and the `iac-test` environment.
+
+|Setting|Configuration|
+|---|---|
+|Application Registration|`app-hybridlab-github-iac-01`|
+|Credential Type|Federated identity credential (OIDC)|
+|GitHub Repository|`simonbaron-it/HomeLab-AzureHybrid`|
+|GitHub Environment|`iac-test`|
+|Expected Subject|`repo:simonbaron-it/HomeLab-AzureHybrid:environment:iac-test`|
+|Azure Permission Scope|`rg-hybridlab-iac-test-01` only|
+|Azure Role|`Contributor` on the isolated test resource group|
+|Client Secret|Not required|
+
+> **Security Decision:** The application is granted access only to the temporary test resource group. It is not assigned subscription-wide Contributor permissions and does not receive permissions over the original hybrid lab resource group.
+
+<i>Federated credential result:</i>
+
+<i>Screenshot</i>
+
+### GitHub Environment and Manual Azure What-If
+A GitHub environment named `iac-test` holds the configuration values required by the Azure Login action. The workflow uses the azure/login action with OIDC to authenticate using the application's client ID, tenant ID and subscription ID.
+
+|GitHub Environment Variable|Purpose|
+|---|---|
+|`AZURE_CLIENT_ID`|Application ID for the federated identity|
+|`AZURE_TENANT_ID`|Microsoft Entra tenant identifier|
+|`AZURE_SUBSCRIPTION_ID`|Target Azure subscription|
+|`AZURE_RESOURCE_GROUP`|`rg-hybridlab-iac-test-01`|
+
+The Azure-connected preview job runs only following a manual `workflow_dispatch` on `main` and targets the disposable group using `az deployment group what-if`. The workflow does not execute `az deployment group create`.
 
 ## Validation Summary
-The Phase 7 validation exercises assess script output, safe Azure administration, reporting consistency and the repeatability of the Bicep deployment.
 
 |Validation|Result|
 |---|---|
-|PowerShell Tooling and Azure Authentication||
-|Read-Only Azure Resource Inventory||
-|Timestamped Inventory CSV Export||
-|VM State Reporting and What-If||
-|Controlled VM Start and Deallocation||
-|Azure Arc / Resource Status Reporting||
-|On-Premises and Azure Report Consolidation||
-|Bicep Lint and Build||
-|Network Deployment Preview||
-|Temporary VNet, Subnet and NSG Deployment||
-|Repeatability and Parameterisation||
-|Optional VM Template Validation||
-|Temporary Resource Cleanup||
-|Existing Hybrid Services Unaffected||
+|Azure CLI and Bicep Tooling|`[Record]`|
+|Correct Subscription Context|`[Record]`|
+|Bicep Lint and Compilation|`[Record]`|
+|Parameter File Validation|`[Record]`|
+|ARM Validation and Initial What-If|`[Record]`|
+|Temporary VNet, Subnet and NSG Deployment|`[Record]`|
+|Subnet NSG Association|`[Record]`|
+|Repeatable Deployment|`[Record]`|
+|Parameter-Based Tag Update|`[Record]`|
+|Windows Server VM Template Compilation|`[Record]`|
+|GitHub Pull Request Validation|`[Record]`|
+|OIDC Federation and Scoped RBAC|`[Record]`|
+|Manual GitHub Actions What-If|`[Record]`|
+|Temporary Resource Cleanup|`[Record]`|
+|Existing Hybrid Resources Unaffected|`[Record]`|
 
 ## Security and Operational Considerations
 
 ### Automation Security
-The automation work is intended to improve repeatability and operational visibility while preserving the existing Azure and Windows Server security model.
+The implementation is designed to make Azure deployments more consistent and auditable without weakening the existing infrastructure security controls.
 
 Key considerations included:
-- Authenticating to Azure through the existing Microsoft Entra identity and MFA, without embedding credentials in scripts.
-- Verifying the active Azure subscription and resource group before running administrative commands.
-- Restricting Azure permissions to those needed for inventory, VM management and temporary Bicep deployments.
-- Using PowerShell confirmation and `-WhatIf` before state-changing VM actions.
-- Using Bicep `What-If` and a dedicated test resource group to avoid unintended changes to existing infrastructure.
-- Handling VM administrator passwords as secure parameters, without committing secrets or authentication data to GitHub.
-- Preserving the original on-premises health-check script, Cloud Sync services, Azure Arc integrations, File Sync configuration and backup policies.
-- Avoiding public inbound RDP exposure for test workloads.
-- Reviewing and redacting generated reports and screenshots before publication.
+- Verifying the active Azure subscription and resource group before executing deployment commands.
+- Restricting Bicep testing to a dedicated resource group and separate network address space.
+- Using linting, Azure Resource Manager validation and `What-If` before applying infrastructure changes.
+- Retaining source files and parameter values in GitHub to support review and reproducibility.
+- Running automatic validation without Azure authentication or deployment permissions.
+- Restricting Azure-connected GitHub Actions execution to a manual workflow on `main`.
+- Using Microsoft Entra workload identity federation rather than storing a GitHub client secret.
+- Assigning the GitHub service principal permissions at the test resource group scope only.
+- Keeping VM administrative credentials out of Bicep source files, parameter files and repository commits.
+- Avoiding public inbound RDP access or public IP resources in the test network deployment.
+- Reviewing screenshots and workflow logs before publication to avoid exposing unnecessary identifiers or sensitive information.
 
 ### Cost Management
-The existing £20 monthly Azure budget and notifications at 50%, 80% and 100% remain the reference point for Phase 7. The PowerShell reporting exercises primarily query existing resources and are designed to avoid unnecessary VM runtime. Temporary Bicep networking resources are deployed separately and removed after validation.
+The £20 monthly Azure budget established in Phase 1 remains the reference point. Phase 7 is limited to temporary network infrastructure and does not require additional running VMs, Azure Monitor, Azure Files, VPN Gateway or Azure Backup resources.
 
-### Cleanup Result?
+The Bicep VNet, subnet and NSG exercise is selected because these constructs do not generally incur standalone hourly charges. Any associated services or traffic could introduce charges, so the deployed resources and Cost Management data are reviewed before cleanup.
+
+A second Windows Server VM is not deployed as part of the core exercise. The existing `AZ-LAB01` VM is retained and deallocated outside planned use, although its managed disk may continue to incur charges.
 
 ## Phase 7 Summary
+Phase 7 is intended to extend the hybrid infrastructure project with Azure Infrastructure as Code and deployment automation, building on the administration skills developed in earlier phases.
 
-- Azure Administration: 
-- VM Lifecycle Management: 
-- Hybrid Health Reporting: 
-- Infrastructure as Code: 
-- Security and Cost:
+- **Infrastructure as Code:**
+- **Deployment Validation:**
+- **Repeatability:**
+- **GitHub Actions:**
+- **Identity and Security:**
+- **Cost Management:**
