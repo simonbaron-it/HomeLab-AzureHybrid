@@ -26,7 +26,7 @@ The objective of Phase 7 is to introduce Infrastructure as Code and an automated
 ## Scope
 Phase 7 introduces declarative deployment automation to the Azure infrastructure established in Phase 1. Bicep defines a temporary network environment, Azure CLI is used for deployment validation and execution, and GitHub Actions provides automated template checks and an authenticated `What-If` preview.
 
-The implementation is deliberately isolated from the existing Azure resources. A dedicated test resource group, `rg-hybridlab-iac-01`, is used to deploy a VNet, workload subnet and NSG within `10.40.0.0/16`. The existing `rg-hybridlab-swc-01` resources and `10.30.0.0/16` workload network remain unchanged.
+The implementation is deliberately isolated from the existing Azure resources. A dedicated test resource group, `rg-hybridlab-iac-test-01`, is used to deploy a VNet, workload subnet and NSG within `10.40.0.0/16`. The existing `rg-hybridlab-swc-01` resources and `10.30.0.0/16` workload network remain unchanged.
 
 > Phase 7 does not introduce a site-to-site VPN, change the existing Active Directory or Cloud Sync configuration, alter `FS01` file synchronisation endpoints, or reconfigure the Azure Backup policy. Bicep deployment of a second Azure VM is a controlled exercise subject to VM availability and cost.
 
@@ -180,13 +180,13 @@ The resulting resource tags are checked to confirm that the change was applied w
 <img src="../Images/Vnet_Reviewed.png" width="1000"/>
 
 ### Windows Server VM Template
-A separate `iac-vm.bicep` file defines a Windows Server 2025 test VM named `AZ-IAC01`. The template includes a configurable VM size, private network interface, managed OS disk and a secure administrator password parameter, with Trusted Launch, Secure Boot and vTPM configured.
+A separate `vm.bicep` file defines a Windows Server 2025 test VM named `AZ-IAC01`. The template includes a configurable VM size, private network interface, managed OS disk and a secure administrator password parameter, with Trusted Launch, Secure Boot and vTPM configured.
 
 The compute template is deliberately not referenced by the main network deployment, ensuring the networking exercise does not automatically provision chargeable compute resources.
 
 ```powershell
-az bicep lint --file .\iac\optional-vm.bicep
-az bicep build --file .\iac\optional-vm.bicep
+az bicep lint --file .\iac\vm.bicep
+az bicep build --file .\iac\vm.bicep
 ```
 
 <img src="../Images/Lint-Build%20VM%20Validation.png" width="1000"/>
@@ -261,7 +261,7 @@ The Azure-connected preview job runs only following a manual `workflow_dispatch`
 |Temporary VNet, Subnet and NSG Deployment|VNet, subnet and NSG deployed successfully|
 |Subnet NSG Association|Workload subnet successfully associated with `nsg-iaclab-01`|
 |Repeatable Deployment|Redeployment succeeded, no duplicate resources created|
-|Parameter-Based Tag Update|`deploymentStage` tag successfully updated from `initial` to `reviewed`|
+|Parameter-Based Tag Update|`deploymentStage` parameter `Stage` tag successfully updated from `initial` to `reviewed`|
 |Windows Server VM Template Compilation|VM template linted and compiled, VM not deployed|
 |GitHub Pull Request Validation|PR merged, automated Bicep validation succeeded|
 |OIDC Federation and Scoped RBAC|OIDC authentication passed, RBAC scope verified|
