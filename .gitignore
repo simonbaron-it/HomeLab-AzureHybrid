@@ -1,0 +1,17 @@
+# Local Azure CLI and account data
+.azure/
+**/.azure/
+# Compiled output (keep Bicep source, not generated artifacts)
+**/*.parameters.json
+**/main.json
+**/vm.json
+**/nsg.json
+**/network.json
+# Sensitive and local data
+*.pfx
+*.pem
+*.key
+*.secrets.json
+.env
+*.log
+Output/
