@@ -101,7 +101,7 @@ The **[network module](../iac/modules/network.bicep)** defines `vnet-iaclab-01` 
 Using the NSG module output introduces an explicit dependency between the module deployments while avoiding hard-coded resource IDs.
 
 ### Parameters and Resource Tagging
-A **[.bicepparam](../iac/main.bicepparam)** file separates environment-specific values from the resource definitions. Parameters configure location, naming, address prefixes and a `deploymentStage` tag used during controlled-change testing.
+A **[.bicepparam](../iac/main.bicepparam)** file separates environment-specific values from the resource definitions. Parameters configure location, naming, address prefixes and a deploymentStage parameter that controls the Stage resource tag during controlled-change testing.
 
 |Parameter|Initial Configuration|
 |---|---|
@@ -261,7 +261,7 @@ The Azure-connected preview job runs only following a manual `workflow_dispatch`
 |Temporary VNet, Subnet and NSG Deployment|VNet, subnet and NSG deployed successfully|
 |Subnet NSG Association|Workload subnet successfully associated with `nsg-iaclab-01`|
 |Repeatable Deployment|Redeployment succeeded, no duplicate resources created|
-|Parameter-Based Tag Update|`deploymentStage` parameter `Stage` tag successfully updated from `initial` to `reviewed`|
+|Parameter-Based Tag Update|`Stage` resource tag successfully updated from `initial` to `reviewed` using the `deploymentStage` parameter.|
 |Windows Server VM Template Compilation|VM template linted and compiled, VM not deployed|
 |GitHub Pull Request Validation|PR merged, automated Bicep validation succeeded|
 |OIDC Federation and Scoped RBAC|OIDC authentication passed, RBAC scope verified|
