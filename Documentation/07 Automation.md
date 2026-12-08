@@ -76,13 +76,6 @@ Azure CLI, Bicep and Visual Studio Code are used for the IaC implementation. The
 
 The Azure CLI account context is checked before any template validation or deployment to confirm that commands target the intended subscription.
 
-```powershell
-az login
-az account list --output table
-az account set --subscription '<SUBSCRIPTION-ID>'
-az account show --query '{subscription:name,subscriptionId:id}' --output json
-```
-
 <img src="../Images/Azure%20Subscription%20PowerShell.png" width="1000"/>
 
 ## Infrastructure as Code with Bicep
@@ -196,9 +189,9 @@ az bicep lint --file .\iac\optional-vm.bicep
 az bicep build --file .\iac\optional-vm.bicep
 ```
 
-> **Cost Decision:** Phase 1 already demonstrated deployment and administration of an Azure Windows Server VM. The Phase 7 compute template is intended to demonstrate Bicep resource modelling; a second VM is not required. Successful linting and compilation do not establish that the subscription can provision the selected image or VM size.
-
 <img src="../Images/Lint-Build%20VM%20Validation.png" width="1000"/>
+
+> **Cost Decision:** Phase 1 already demonstrated deployment and administration of an Azure Windows Server VM. The Phase 7 compute template is intended to demonstrate Bicep resource modelling; a second VM is not required. Successful linting and compilation do not establish that the subscription can provision the selected image or VM size.
 
 ## GitHub Actions Automation
 
@@ -216,11 +209,11 @@ A dedicated feature branch is used to submit the Phase 7 IaC files. A pull reque
 
 |Validation|Result|
 |---|---|
-|Bicep Main Template Lint|No blocking errors|
-|Main Template Compilation|Successful|
-|Parameter File Compilation|Successful|
-|VM Template Lint and Build|Successful|
-|Azure Preview on Pull Request|Skipped; manual only|
+|Bicep Main Template Lint|`No blocking errors`|
+|Main Template Compilation|`Successful`|
+|Parameter File Compilation|`Successful`|
+|VM Template Lint and Build|`Successful`|
+|Azure Preview on Pull Request|`Skipped`, `manual only`|
 
 <img src="../Images/Pull-Merge%20Request.png" width="1000"/>
 
