@@ -1,7 +1,7 @@
 # Automation
 > This documentation covers the implementation of Infrastructure as Code (IaC) and Azure deployment automation using Bicep, Azure CLI and GitHub Actions.
 >
->The implementation focuses on reusable infrastructure definitions, deployment validation, repeatability, version-controlled change management, secure GitHub-to-Azure authentication and cost-controlled resource cleanup.
+> The implementation focuses on reusable infrastructure definitions, deployment validation, repeatability, version-controlled change management, secure GitHub-to-Azure authentication and cost-controlled resource cleanup.
 
 ## Scenario and Objectives
 
@@ -67,11 +67,11 @@ Azure CLI, Bicep and Visual Studio Code are used for the IaC implementation. The
 
 |Tool|Configuration|
 |---|---|
-|Azure CLI|`[Record version used]`|
-|Bicep CLI|`[Record version used]`|
-|Visual Studio Code|`[Record version used]`|
+|Azure CLI|`2.94.1`|
+|Bicep CLI|`0.49.2`|
+|Visual Studio Code|`1.149.0`|
 |Bicep Extension|`ms-azuretools.vscode-bicep`|
-|Git|`[Record version used]`|
+|Git|`2.56.1.windows.2`|
 |Azure Authentication|Interactive Microsoft Entra sign-in|
 |Subscription Context|`[Record subscription name; omit IDs from screenshots]`|
 
