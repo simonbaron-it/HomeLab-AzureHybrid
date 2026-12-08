@@ -17,8 +17,7 @@ The project introduces Azure infrastructure and hybrid management while retainin
 - Collect operational logs, query telemetry, and configure alerts with Azure Monitor.
 - Extend a test file share from the on-prem file server into Azure using Azure File Sync.
 - Test patching, Azure VM backup, and recovery processes.
-- Automate Azure deployment and administration using PowerShell and Bicep.
-- Record incident investigations, root causes, remediation steps, and validation results.
+- Automate Azure deployment using Infrastructure as Code and Bicep.
 
 ## Implementation Roadmap
 
@@ -30,7 +29,7 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |04 - Monitoring|Log Analytics, Data Collection Rules, KQL and alert testing|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |05 - Hybrid Storage|Azure Files, File Sync and synchronisation diagnostics|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |06 - Operations|Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
-|07 - Automation|Azure PowerShell, Bicep and hybrid health checks|![In Progress](https://img.shields.io/badge/-In%20Progress-yellow)|
+|07 - Automation|Infrastructure as Code and Deployment Automation|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 
 ## Technical Documentation
 The build will be documented as a series of practical engineering guides, listed below. Screenshots and command output will be included where they provide useful evidence.
@@ -43,7 +42,7 @@ The build will be documented as a series of practical engineering guides, listed
 |Azure Monitoring|[Log Analytics Workspace, Data Collection Rules & Alerts](Documentation/04%20Azure%20Monitoring.md)|
 |File Services|[Azure Files Share, Azure File Sync Agent & Storage Sync Service](Documentation/05%20Hybrid%20Storage.md)|
 |Patching and Recovery|[Windows Update Manager, Recovery Services Vault & Azure Backup](Documentation/06%20Patching%20and%20Recovery.md)|
-|Automation|![In Progress](https://img.shields.io/badge/Status-In%20Progress-yellow)|
+|Automation|[Infrastructure as Code, Bicep, Azure CLI & GitHub Actions](Documentation/07%20Automation.md)|
 
 ## Technical Skills Developed
 - <b>Azure Infrastructure Administration:</b> Deploy, configure and secure Azure Virtual Machines, Virtual Networks, Network Security Groups, RBAC and cloud resources.
