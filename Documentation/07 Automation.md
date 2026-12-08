@@ -253,21 +253,21 @@ The Azure-connected preview job runs only following a manual `workflow_dispatch`
 
 |Validation|Result|
 |---|---|
-|Azure CLI and Bicep Tooling|`Azure CLI and Bicep installed and operational`|
+|Azure CLI and Bicep Tooling|Azure CLI and Bicep installed and operational|
 |Correct Subscription Context|`Baron Lab Subscription`|
-|Bicep Lint and Compilation|`Main template linted and compiled successfully`|
-|Parameter File Validation|`Bicep parameter file compiled successfully`|
-|ARM Validation and Initial What-If|`[Record]`|
-|Temporary VNet, Subnet and NSG Deployment|`[Record]`|
-|Subnet NSG Association|`[Record]`|
-|Repeatable Deployment|`[Record]`|
-|Parameter-Based Tag Update|`[Record]`|
-|Windows Server VM Template Compilation|`VM template linted and compiled`, `VM not deployed`|
-|GitHub Pull Request Validation|`PR merged`, `automated Bicep validation succeeded`|
-|OIDC Federation and Scoped RBAC|`OIDC authentication passed`, `RBAC scope verified`|
-|Manual GitHub Actions What-If|`Manual Azure What-If completed without deployment`|
-|Temporary Resource Cleanup|`Test resource group deleted`|
-|Existing Hybrid Resources Unaffected|`Existing infrastructure unchanged`|
+|Bicep Lint and Compilation|Main template linted and compiled successfully|
+|Parameter File Validation|Bicep parameter file compiled successfully|
+|ARM Validation and Initial What-If|`What-If` confirmed expected resource creation|
+|Temporary VNet, Subnet and NSG Deployment|VNet, subnet and NSG deployed successfully|
+|Subnet NSG Association|Workload subnet successfully associated with `nsg-iaclab-01`|
+|Repeatable Deployment|Redeployment succeeded, no duplicate resources created|
+|Parameter-Based Tag Update|`deploymentStage` tag successfully updated from `initial` to `reviewed`|
+|Windows Server VM Template Compilation|VM template linted and compiled, VM not deployed|
+|GitHub Pull Request Validation|PR merged, automated Bicep validation succeeded|
+|OIDC Federation and Scoped RBAC|OIDC authentication passed, RBAC scope verified|
+|Manual GitHub Actions What-If|Manual Azure `What-If` completed without deployment|
+|Temporary Resource Cleanup|Test resource group deleted|
+|Existing Hybrid Resources Unaffected|Existing infrastructure unchanged|
 
 ## Security and Operational Considerations
 
