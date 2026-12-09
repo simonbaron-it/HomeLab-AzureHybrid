@@ -32,6 +32,7 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |07 - Automation|Infrastructure as Code and Deployment Automation|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 
 ## Technical Documentation
+- ### [Final Architecture Overview](Documentation/Final%20Architecture%20Overview.md)
 The project is documented across seven implementation phases, with each technical guide covering configuration, deployment decisions, validation and operational considerations. Screenshots and command output provide supporting evidence where relevant.
 
 |Area|Documentation|
