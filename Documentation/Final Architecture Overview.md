@@ -3,7 +3,7 @@ This project extended my existing Windows Server 2025 homelab into Microsoft Azu
 
 The design integrates on-premises services with Azure without a site-to-site VPN or migration of the existing Active Directory environment. Cloud-facing agents use outbound HTTPS connections, while the Azure-hosted VM remains on a separate virtual network.
 
-## Master Architecture Diagram
+## Final Architecture Diagram
 
 <img src="../Images/Final%20Azure%20Infrastructure%20Diagram.png" width="1000"/>
 
