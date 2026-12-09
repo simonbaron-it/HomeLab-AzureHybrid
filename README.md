@@ -31,6 +31,11 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |06 - Operations|Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |07 - Automation|Infrastructure as Code and Deployment Automation|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 
+## Final Architecture Diagram
+> The completed environment extends an existing Windows Server 2025 infrastructure into Microsoft Azure, integrating hybrid identity, Azure Arc management, centralised monitoring, file synchronisation, patch management, backup and recovery, and Infrastructure as Code automation.
+
+<img src="Images/Final%20Azure%20Infrastructure%20Diagram.png" width="1000"/>
+
 ## Technical Documentation
 - ### [Final Architecture Overview](Documentation/Final%20Architecture%20Overview.md)
 The project is documented across seven implementation phases, with each technical guide covering configuration, deployment decisions, validation and operational considerations. Screenshots and command output provide supporting evidence where relevant.
