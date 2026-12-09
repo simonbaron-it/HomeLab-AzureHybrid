@@ -5,6 +5,8 @@ The design integrates on-premises services with Azure without a site-to-site VPN
 
 ## Master Architecture Diagram
 
+<img src="../Images/Final%20Azure%20Infrastructure%20Diagram.png" width="1000"/>
+
 ### Architecture Components
 
 | Layer | Components | Purpose |
@@ -31,8 +33,8 @@ The design integrates on-premises services with Azure without a site-to-site VPN
 - **Controlled pilot scope:** Identity sync is restricted to pilot accounts, File Sync to a test folder, and recovery testing to synthetic Azure VM data. Azure File Sync is not treated as a backup solution.
 - **Cost-aware implementation:** Resources are tagged and monitored against an Azure budget; the VM is normally deallocated outside lab sessions, and isolated test resources were removed after validation.
 
-
-
+## Supporting Documentation
+The [root README](../README.md) provides the seven-phase implementation roadmap and links to the detailed technical guides. Each phase contains configuration decisions, validation results and supporting evidence; the [Bicep source](../iac/) and [GitHub Actions workflow](../.github/workflows/bicep-ci.yml) document the automation implementation.
 
 
 
