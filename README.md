@@ -28,7 +28,7 @@ The project introduces Azure infrastructure and hybrid management while retainin
 |03 - Hybrid Management|Onboard `FS01` and `MGMT01` to Azure Arc|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |04 - Monitoring|Log Analytics, Data Collection Rules, KQL and alert testing|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |05 - Hybrid Storage|Azure Files, File Sync and synchronisation diagnostics|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
-|06 - Operations|Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
+|06 - Operations|Azure Update Manager, Azure VM backup and file-level recovery|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 |07 - Automation|Infrastructure as Code and Deployment Automation|![Complete](https://img.shields.io/badge/-Complete-brightgreen)|
 
 ## Final Architecture Diagram
@@ -47,7 +47,7 @@ The project is documented across seven implementation phases, with each technica
 |Hybrid Management|[Azure Arc & Hybrid Server Management](Documentation/03%20Hybrid%20Management.md)|
 |Azure Monitoring|[Log Analytics Workspace, Data Collection Rules & Alerts](Documentation/04%20Azure%20Monitoring.md)|
 |File Services|[Azure Files Share, Azure File Sync Agent & Storage Sync Service](Documentation/05%20Hybrid%20Storage.md)|
-|Patching and Recovery|[Windows Update Manager, Recovery Services Vault & Azure Backup](Documentation/06%20Patching%20and%20Recovery.md)|
+|Patching and Recovery|[Azure Update Manager, Recovery Services Vault & Azure Backup](Documentation/06%20Patching%20and%20Recovery.md)|
 |Automation|[Infrastructure as Code, Bicep, Azure CLI & GitHub Actions](Documentation/07%20Automation.md)|
 
 ## Technical Skills Developed
